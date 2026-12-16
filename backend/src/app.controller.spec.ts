@@ -14,9 +14,13 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  describe('getHealth', () => {
+    it('should return healthy status payload', () => {
+      const result = appController.getHealth();
+
+      expect(result.status).toBe('ok');
+      expect(result.service).toBe('w-tech-store-api');
+      expect(typeof result.timestamp).toBe('string');
     });
   });
 });
