@@ -1,4 +1,11 @@
-export type DeliveryStatus = 'PENDING' | 'ASSIGNED' | 'SHIPPED';
+export const DELIVERY_STATUS = {
+  PENDING: 'PENDING',
+  ASSIGNED: 'ASSIGNED',
+  SHIPPED: 'SHIPPED',
+} as const;
+
+export type DeliveryStatus =
+  (typeof DELIVERY_STATUS)[keyof typeof DELIVERY_STATUS];
 
 export interface Delivery {
   readonly id: string;

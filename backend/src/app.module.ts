@@ -6,6 +6,7 @@ import { CustomersModule } from './customers/customers.module';
 import { DeliveriesModule } from './deliveries/deliveries.module';
 import { ProductsModule } from './products/products.module';
 import { DynamoDbModule } from './shared/infrastructure/dynamodb/dynamodb.module';
+import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { DynamoDbModule } from './shared/infrastructure/dynamodb/dynamodb.module
     ProductsModule,
     CustomersModule,
     DeliveriesModule,
+    TransactionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
