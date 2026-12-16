@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment variables & secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# AWS / IaC artifacts
+.aws-sam/
+.serverless/
+
+# Local database data
+.dynamodb/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & Editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
