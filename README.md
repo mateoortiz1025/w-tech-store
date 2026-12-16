@@ -19,7 +19,7 @@ w-tech-store/
 
 ## Data Model (DynamoDB)
 
-All monetary amounts are stored as **integers in cents** (`amount_in_cents`) to avoid floating-point precision issues.
+All monetary amounts in our domain and database are stored as **integers in Colombian Pesos (COP)** (e.g. `389000`). The payment gateway adapter converts COP to cents (`* 100`) only when communicating with the external payment provider.
 
 | Table | Partition Key | GSI | Main Attributes |
 | --- | --- | --- | --- |
@@ -32,4 +32,31 @@ All monetary amounts are stored as **integers in cents** (`amount_in_cents`) to 
 
 ## Local Development
 
-> Documentation, API endpoints (Swagger / Postman), test coverage reports, and live AWS URLs will be updated progressively as each module is completed.
+### 1. Start DynamoDB Local
+```bash
+docker compose up -d
+```
+
+### 2. Configure & Run Backend
+```bash
+cp backend/.env.example backend/.env
+cd backend
+npm install
+npm run db:seed
+npm run start:dev
+```
+
+### 3. Run Unit Tests & Coverage
+```bash
+cd backend
+npm run test:cov
+```
+
+---
+
+## API Documentation (Swagger)
+
+* **Local Swagger UI:** `http://localhost:3000/api/docs`
+* **Public Swagger UI (AWS):** _Pending deployment (Phase 3)_
+
+> Frontend setup, full endpoint specifications, Jest coverage reports (>80%), and live AWS URLs will be updated progressively as each module is completed.

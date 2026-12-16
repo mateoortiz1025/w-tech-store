@@ -2,7 +2,6 @@ import { DynamoDBClient, type DynamoDBClientConfig } from '@aws-sdk/client-dynam
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DYNAMODB_DOCUMENT_CLIENT } from './dynamodb.tokens';
 
 /**
  * Builds a DynamoDBDocumentClient for local Docker DynamoDB or AWS IAM Role in production.
@@ -33,7 +32,7 @@ export function createDynamoDbDocumentClient(
 @Module({
   providers: [
     {
-      provide: DYNAMODB_DOCUMENT_CLIENT,
+      provide: DynamoDBDocumentClient,
       inject: [ConfigService],
       useFactory: (configService: ConfigService): DynamoDBDocumentClient => {
         const region = configService.get<string>('AWS_REGION') ?? 'us-east-1';
@@ -42,6 +41,6 @@ export function createDynamoDbDocumentClient(
       },
     },
   ],
-  exports: [DYNAMODB_DOCUMENT_CLIENT],
+  exports: [DynamoDBDocumentClient],
 })
 export class DynamoDbModule {}
