@@ -25,7 +25,7 @@ All monetary amounts are stored as **integers in cents** (`amount_in_cents`) to 
 | --- | --- | --- | --- |
 | `Products` | `id` | — | `name`, `description`, `price`, `stock`, `imageUrl`, `createdAt` |
 | `Customers` | `id` | `EmailIndex` (`email`) | `fullName`, `email`, `phone`, `createdAt` |
-| `Transactions` | `id` | — | `reference`, `productId`, `customerId`, `quantity`, `productAmount`, `baseFee`, `deliveryFee`, `totalAmount`, `status`, `externalTransactionId`, `cardBrand`, `cardLastFour`, `createdAt`, `updatedAt` |
+| `Transactions` | `id` | — | `reference`, `productId`, `customerId`, `quantity`, `productAmount`, `baseFee`, `deliveryFee`, `totalAmount`, `status`, `statusMessage`, `externalTransactionId`, `cardBrand`, `cardLastFour`, `createdAt`, `updatedAt` |
 | `Deliveries` | `id` | `TransactionIndex` (`transactionId`) | `transactionId`, `customerId`, `productId`, `address`, `city`, `department`, `postalCode`, `status`, `createdAt` |
 
 ---
