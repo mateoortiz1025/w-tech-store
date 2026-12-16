@@ -7,10 +7,16 @@ import {
   CreateTransactionUseCase,
 } from '../application/create-transaction.use-case';
 import { GetTransactionByIdUseCase } from '../application/get-transaction-by-id.use-case';
+import {
+  type PayTransactionOutput,
+  PayTransactionUseCase,
+} from '../application/pay-transaction.use-case';
 import { type Transaction } from '../domain/transaction.entity';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
+import { PayTransactionDto } from './dto/pay-transaction.dto';
 import {
   CreateTransactionResponseDto,
+  PayTransactionResponseDto,
   TransactionResponseDto,
 } from './dto/transaction-response.dto';
 
@@ -20,6 +26,7 @@ export class TransactionsController {
   constructor(
     private readonly createTransactionUseCase: CreateTransactionUseCase,
     private readonly getTransactionByIdUseCase: GetTransactionByIdUseCase,
+    private readonly payTransactionUseCase: PayTransactionUseCase,
   ) {}
 
   @Post()
@@ -61,6 +68,43 @@ export class TransactionsController {
     const result = await this.getTransactionByIdUseCase.execute(id);
     return match(result, {
       onOk: (transaction) => transaction,
+      onErr: (error) => {
+        throw toHttpException(error);
+      },
+    });
+  }
+
+  @Post(':id/pay')
+  @ApiOperation({
+    summary:
+      'Process credit card payment via gateway, update transaction, assign delivery and decrement stock',
+  })
+  @ApiParam({
+    name: 'id',
+    example: 'tx-550e8400-e29b-41d4-a716-446655440000',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Payment processed and transaction updated',
+    type: PayTransactionResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Invalid credit card number' })
+  @ApiResponse({ status: 404, description: 'Transaction not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'Transaction already processed or insufficient stock',
+  })
+  async pay(
+    @Param('id') id: string,
+    @Body() dto: PayTransactionDto,
+  ): Promise<PayTransactionOutput> {
+    const result = await this.payTransactionUseCase.execute({
+      transactionId: id,
+      card: dto.card,
+      installments: dto.installments,
+    });
+    return match(result, {
+      onOk: (output) => output,
       onErr: (error) => {
         throw toHttpException(error);
       },

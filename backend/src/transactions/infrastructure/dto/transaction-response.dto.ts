@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { DeliveryResponseDto } from '../../../deliveries/infrastructure/dto/delivery-response.dto';
+import { ProductResponseDto } from '../../../products/infrastructure/dto/product-response.dto';
 
 export class TransactionResponseDto {
   @ApiProperty({ example: 'tx-550e8400-e29b-41d4-a716-446655440000' })
@@ -63,4 +64,15 @@ export class CreateTransactionResponseDto {
 
   @ApiProperty({ type: DeliveryResponseDto })
   delivery!: DeliveryResponseDto;
+}
+
+export class PayTransactionResponseDto {
+  @ApiProperty({ type: TransactionResponseDto })
+  transaction!: TransactionResponseDto;
+
+  @ApiPropertyOptional({ type: DeliveryResponseDto, nullable: true })
+  delivery!: DeliveryResponseDto | null;
+
+  @ApiProperty({ type: ProductResponseDto })
+  product!: ProductResponseDto;
 }

@@ -5,6 +5,7 @@ import { createDomainError } from '../../shared/domain/domain-error';
 import { fail, ok } from '../../shared/domain/result';
 import { CreateTransactionUseCase } from '../application/create-transaction.use-case';
 import { GetTransactionByIdUseCase } from '../application/get-transaction-by-id.use-case';
+import { PayTransactionUseCase } from '../application/pay-transaction.use-case';
 import { type Transaction } from '../domain/transaction.entity';
 import { TransactionsController } from './transactions.controller';
 
@@ -40,16 +41,19 @@ describe('TransactionsController', () => {
   let controller: TransactionsController;
   let createUseCase: { execute: jest.Mock };
   let getByIdUseCase: { execute: jest.Mock };
+  let payUseCase: { execute: jest.Mock };
 
   beforeEach(async () => {
     createUseCase = { execute: jest.fn() };
     getByIdUseCase = { execute: jest.fn() };
+    payUseCase = { execute: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TransactionsController],
       providers: [
         { provide: CreateTransactionUseCase, useValue: createUseCase },
         { provide: GetTransactionByIdUseCase, useValue: getByIdUseCase },
+        { provide: PayTransactionUseCase, useValue: payUseCase },
       ],
     }).compile();
 
