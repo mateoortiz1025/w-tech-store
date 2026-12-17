@@ -1,0 +1,285 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  W Tech Store - FullStack Serverless Infrastructure
+  (API Gateway HTTP API, NestJS Lambda, DynamoDB, S3, CloudFront)
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    Description: Deployment stage identifier used for resource naming
+
+  PaymentApiUrl:
+    Type: String
+    Description: External payment gateway sandbox base URL
+
+  PaymentPublicKey:
+    Type: String
+    NoEcho: true
+    Description: External payment gateway public key
+
+  PaymentPrivateKey:
+    Type: String
+    NoEcho: true
+    Description: External payment gateway private key
+
+  PaymentIntegrityKey:
+    Type: String
+    NoEcho: true
+    Description: External payment gateway integrity secret
+
+  BaseFeeCop:
+    Type: Number
+    Default: 3500
+    Description: Base checkout fee in Colombian Pesos (COP)
+
+  DeliveryFeeCop:
+    Type: Number
+    Default: 10000
+    Description: Delivery fee in Colombian Pesos (COP)
+
+  CorsOrigin:
+    Type: String
+    Default: '*'
+    Description: Allowed CORS origins (comma-separated) or *
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Timeout: 29
+    MemorySize: 512
+
+Resources:
+  # ---------------------------------------------------------------------------
+  # DynamoDB Tables (PAY_PER_REQUEST - AWS Always Free eligible)
+  # ---------------------------------------------------------------------------
+  ProductsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub w-tech-store-${StageName}-products
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  CustomersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub w-tech-store-${StageName}-customers
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: email
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: EmailIndex
+          KeySchema:
+            - AttributeName: email
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  TransactionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub w-tech-store-${StageName}-transactions
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  DeliveriesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub w-tech-store-${StageName}-deliveries
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: transactionId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: TransactionIndex
+          KeySchema:
+            - AttributeName: transactionId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  # ---------------------------------------------------------------------------
+  # Backend API (API Gateway HTTP API + NestJS Lambda)
+  # ---------------------------------------------------------------------------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - '*'
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: makefile
+    Properties:
+      FunctionName: !Sub w-tech-store-${StageName}-api
+      CodeUri: ../backend/
+      Handler: lambda.handler
+      Description: W Tech Store NestJS API
+      Environment:
+        Variables:
+          NODE_ENV: production
+          CORS_ORIGIN: !Ref CorsOrigin
+          DYNAMODB_PRODUCTS_TABLE: !Ref ProductsTable
+          DYNAMODB_CUSTOMERS_TABLE: !Ref CustomersTable
+          DYNAMODB_TRANSACTIONS_TABLE: !Ref TransactionsTable
+          DYNAMODB_DELIVERIES_TABLE: !Ref DeliveriesTable
+          PAYMENT_API_URL: !Ref PaymentApiUrl
+          PAYMENT_PUBLIC_KEY: !Ref PaymentPublicKey
+          PAYMENT_PRIVATE_KEY: !Ref PaymentPrivateKey
+          PAYMENT_INTEGRITY_KEY: !Ref PaymentIntegrityKey
+          PAYMENT_POLL_MAX_ATTEMPTS: '3'
+          PAYMENT_POLL_INTERVAL_MS: '800'
+          BASE_FEE: !Ref BaseFeeCop
+          DELIVERY_FEE: !Ref DeliveryFeeCop
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ProductsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CustomersTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TransactionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DeliveriesTable
+      Events:
+        ApiProxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+        ApiRoot:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /
+            Method: ANY
+
+  # ---------------------------------------------------------------------------
+  # Frontend Hosting (Private S3 Bucket + CloudFront OAC)
+  # ---------------------------------------------------------------------------
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub w-tech-store-${StageName}-frontend-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  FrontendOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub w-tech-store-${StageName}-oac
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontServicePrincipalReadOnly
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${FrontendBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${FrontendDistribution}
+
+  FrontendDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: S3Origin
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !Ref FrontendOAC
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: S3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+            - OPTIONS
+          CachedMethods:
+            - GET
+            - HEAD
+          Compress: true
+          ForwardedValues:
+            QueryString: false
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+
+Outputs:
+  ApiUrl:
+    Description: Base URL of the deployed API Gateway HTTP API
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+
+  SwaggerUrl:
+    Description: Public Swagger UI documentation URL
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/api/docs
+
+  FrontendUrl:
+    Description: Public CloudFront HTTPS URL for the React frontend
+    Value: !Sub https://${FrontendDistribution.DomainName}
+
+  FrontendBucketName:
+    Description: S3 bucket name for deploying frontend/dist
+    Value: !Ref FrontendBucket
+
+  CloudFrontDistributionId:
+    Description: CloudFront distribution ID for cache invalidation
+    Value: !Ref FrontendDistribution
+
+  ProductsTableName:
+    Description: Deployed DynamoDB Products table name
+    Value: !Ref ProductsTable

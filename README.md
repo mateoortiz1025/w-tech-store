@@ -1,6 +1,48 @@
 # W Tech Store
 
-FullStack e-commerce checkout application built with **React + Redux Toolkit + Tailwind CSS** on the frontend and **NestJS + TypeScript** (Hexagonal Architecture & Railway Oriented Programming) on the backend, powered by **AWS Serverless** (`Lambda`, `API Gateway`, `DynamoDB`, `S3`, `CloudFront`).
+FullStack e-commerce checkout application built with **React + Redux Toolkit + Tailwind CSS** on the frontend and **NestJS + TypeScript** (Hexagonal Architecture & Railway Oriented Programming) on the backend, deployed **100% Serverless on AWS** (`Lambda`, `API Gateway`, `DynamoDB`, `S3`, `CloudFront`).
+
+---
+
+## Live Production Deployment (AWS)
+
+| Service | Public URL | Details |
+| --- | --- | --- |
+| **Frontend SPA** | https://d6fwgogcd1n63.cloudfront.net | React + Redux Toolkit hosted on private S3 behind CloudFront OAC (HTTPS) |
+| **Backend API** | https://cr5xi6t51m.execute-api.us-east-1.amazonaws.com/api/v1 | NestJS bundled for AWS Lambda (`nodejs24.x`) behind API Gateway HTTP API |
+| **Swagger UI** | https://cr5xi6t51m.execute-api.us-east-1.amazonaws.com/api/docs | Interactive OpenAPI documentation |
+
+### Deploy to AWS (SAM + S3 + CloudFront)
+
+1. **Build and deploy backend + DynamoDB + S3 + CloudFront stack:**
+```bash
+sam build --template-file infra/template.yaml
+sam deploy \
+  --stack-name w-tech-store-prod \
+  --region us-east-1 \
+  --capabilities CAPABILITY_IAM \
+  --resolve-s3 \
+  --parameter-overrides \
+    StageName=prod \
+    PaymentApiUrl="<GATEWAY_URL>" \
+    PaymentPublicKey="<PUBLIC_KEY>" \
+    PaymentPrivateKey="<PRIVATE_KEY>" \
+    PaymentIntegrityKey="<INTEGRITY_KEY>"
+```
+
+2. **Seed production catalog (`Products` table):**
+```bash
+cd backend
+SEED_TARGET=aws AWS_REGION=us-east-1 DYNAMODB_PRODUCTS_TABLE=w-tech-store-prod-products npm run db:seed
+```
+
+3. **Build and publish frontend to S3 + invalidate CloudFront cache:**
+```bash
+cd frontend
+VITE_API_BASE_URL=https://cr5xi6t51m.execute-api.us-east-1.amazonaws.com npm run build
+aws s3 sync dist s3://<FRONTEND_BUCKET_NAME> --delete --region us-east-1
+aws cloudfront create-invalidation --distribution-id <CLOUDFRONT_DISTRIBUTION_ID> --paths "/*"
+```
 
 ---
 
@@ -8,9 +50,9 @@ FullStack e-commerce checkout application built with **React + Redux Toolkit + T
 
 ```text
 w-tech-store/
-├── backend/         # NestJS API (Hexagonal Architecture + ROP + Jest)
+├── backend/         # NestJS API (Hexagonal Architecture + ROP + Lambda + Jest)
 ├── frontend/        # React SPA (Redux Toolkit + Tailwind CSS + Jest)
-├── infra/           # AWS Infrastructure as Code (IaC)
+├── infra/           # AWS SAM Infrastructure as Code (template.yaml)
 ├── docs/            # Architecture diagrams
 ├── docker-compose.yml
 └── README.md
@@ -73,8 +115,8 @@ cd frontend && npm run test:cov
 
 ## API Documentation (Swagger)
 
+* **Public Swagger UI (AWS):** https://cr5xi6t51m.execute-api.us-east-1.amazonaws.com/api/docs
 * **Local Swagger UI:** `http://localhost:3000/api/docs`
-* **Public Swagger UI (AWS):** _Pending deployment (Phase 3)_
 
 ### Backend Endpoints (`/api/v1`)
 
@@ -97,5 +139,3 @@ cd frontend && npm run test:cov
 
 * **Backend:** 22 test suites, 87 unit tests passing (**82.36%** statement coverage).
 * **Frontend:** 10 test suites, 27 unit tests passing (**82.09%** statement coverage).
-
-> Live AWS URLs and public Swagger UI URL will be added once deployed in Phase 3.
