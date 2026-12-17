@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { ProductCatalog } from './components/catalog/ProductCatalog';
 import {
   type CardSensitivePayload,
   PaymentModal,
 } from './components/checkout/PaymentModal';
 import { PaymentResultModal } from './components/checkout/PaymentResultModal';
-import { ProductCatalog } from './components/catalog/ProductCatalog';
 import { SummaryBackdrop } from './components/checkout/SummaryBackdrop';
+import { useBodyScrollLock } from './hooks/useBodyScrollLock';
 import {
   createTransaction,
   fetchCheckoutFees,
@@ -47,6 +48,8 @@ export function App() {
       .then((data) => dispatch(setFees(data)))
       .catch(() => undefined);
   }, [dispatch]);
+
+  useBodyScrollLock(step !== 'PRODUCT');
 
   const handleConfirmPay = async () => {
     if (!selectedProduct || !cardPayload || isProcessing) return;

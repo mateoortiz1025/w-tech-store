@@ -69,8 +69,9 @@ export function validatePaymentForm(values: PaymentFormValues): FieldErrors {
   if (!EMAIL_REGEX.test(values.email.trim())) {
     errors.email = 'Correo electrónico inválido.';
   }
-  if (values.phone.trim().length < 7) {
-    errors.phone = 'Teléfono inválido.';
+  const phoneDigits = values.phone.replaceAll(/\D/g, '');
+  if (phoneDigits.length !== 10) {
+    errors.phone = 'Ingresa un teléfono válido de 10 dígitos.';
   }
   if (values.address.trim().length < 5) {
     errors.address = 'Ingresa una dirección válida.';
@@ -80,7 +81,7 @@ export function validatePaymentForm(values: PaymentFormValues): FieldErrors {
 }
 
 export function getFieldInputClass(hasError: boolean): string {
-  return `w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none ${
+  return `w-full rounded-xl border px-3.5 py-2.5 text-base placeholder:text-sm sm:text-sm focus:outline-none ${
     hasError
       ? 'border-rose-400 bg-rose-50/40 focus:border-rose-600'
       : 'border-slate-300 focus:border-slate-900'
