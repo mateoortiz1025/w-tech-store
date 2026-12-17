@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#0F172A"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="2"/>
+  <text
+    x="32"
+    y="39"
+    text-anchor="middle"
+    fill="#F8FAFC"
+    font-family="system-ui, -apple-system, sans-serif"
+    font-size="21"
+    font-weight="800"
+    letter-spacing="-0.5"
+  >WTS</text>
+  <rect x="18" y="46" width="28" height="3.5" rx="1.75" fill="#10B981"/>
+</svg>

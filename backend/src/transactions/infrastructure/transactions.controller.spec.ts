@@ -44,7 +44,14 @@ describe('TransactionsController', () => {
   let payUseCase: { execute: jest.Mock };
 
   beforeEach(async () => {
-    createUseCase = { execute: jest.fn() };
+    createUseCase = {
+      execute: jest.fn(),
+      getFees: jest.fn().mockReturnValue({
+        baseFee: 3500,
+        deliveryFee: 10000,
+        currency: 'COP',
+      }),
+    };
     getByIdUseCase = { execute: jest.fn() };
     payUseCase = { execute: jest.fn() };
 

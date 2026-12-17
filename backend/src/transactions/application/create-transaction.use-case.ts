@@ -58,6 +58,14 @@ export class CreateTransactionUseCase {
     );
   }
 
+  getFees(): { baseFee: number; deliveryFee: number; currency: 'COP' } {
+    return {
+      baseFee: this.baseFee,
+      deliveryFee: this.deliveryFee,
+      currency: 'COP',
+    };
+  }
+
   async execute(
     input: CreateTransactionInput,
   ): Promise<Result<CreateTransactionOutput, DomainError>> {
