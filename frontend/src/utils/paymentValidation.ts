@@ -80,7 +80,7 @@ export function validatePaymentForm(values: PaymentFormValues): FieldErrors {
 }
 
 export function getFieldInputClass(hasError: boolean): string {
-  return `w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none ${
+  return `w-full rounded-xl border px-3.5 py-2.5 text-base placeholder:text-sm sm:text-sm focus:outline-none ${
     hasError
       ? 'border-rose-400 bg-rose-50/40 focus:border-rose-600'
       : 'border-slate-300 focus:border-slate-900'

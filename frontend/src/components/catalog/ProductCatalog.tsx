@@ -99,9 +99,9 @@ export function ProductCatalog({ refreshKey = 0 }: ProductCatalogProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-medium text-slate-500">
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-xs sm:px-4 sm:py-3">
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="hidden text-xs font-medium text-slate-500 sm:inline">
             {visibleProducts.length}{' '}
             {visibleProducts.length === 1 ? 'producto' : 'productos'}
           </span>
@@ -109,7 +109,7 @@ export function ProductCatalog({ refreshKey = 0 }: ProductCatalogProps) {
             type="button"
             aria-pressed={onlyInStock}
             onClick={() => setOnlyInStock((prev) => !prev)}
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+            className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition ${
               onlyInStock
                 ? 'border-slate-900 bg-slate-900 text-white'
                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -119,17 +119,17 @@ export function ProductCatalog({ refreshKey = 0 }: ProductCatalogProps) {
           </button>
         </div>
 
-        <div className="relative flex items-center">
+        <div className="relative flex min-w-0 items-center">
           <select
             aria-label="Ordenar productos"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="appearance-none rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-8 pl-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:border-slate-900 focus:outline-none"
+            className="max-w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-1.5 pr-7 pl-3 text-base font-medium text-slate-700 transition hover:bg-slate-100 focus:border-slate-900 focus:outline-none sm:text-xs"
           >
-            <option value="name">Ordenar: Nombre (A–Z)</option>
-            <option value="price-asc">Precio: Menor a mayor</option>
-            <option value="price-desc">Precio: Mayor a menor</option>
-            <option value="stock-desc">Mayor disponibilidad</option>
+            <option value="name">Nombre (A–Z)</option>
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+            <option value="stock-desc">Mayor stock</option>
           </select>
           <ChevronDown
             className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-slate-500"

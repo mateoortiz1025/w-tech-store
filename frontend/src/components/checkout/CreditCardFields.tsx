@@ -101,7 +101,7 @@ export function CreditCardFields({
           id="cc-holder"
           type="text"
           autoComplete="cc-name"
-          placeholder="Nombre como aparece en la tarjeta"
+          placeholder="Nombre en la tarjeta"
           value={cardHolder}
           onChange={(e) => {
             onClearError('cardHolder');
@@ -212,7 +212,7 @@ export function CreditCardFields({
             id="cc-installments"
             value={installments}
             onChange={(e) => onInstallmentsChange(Number(e.target.value))}
-            className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm focus:border-slate-900 focus:outline-none"
+            className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-base sm:text-sm focus:border-slate-900 focus:outline-none"
           >
             {[1, 3, 6, 12, 24].map((n) => (
               <option key={n} value={n}>
