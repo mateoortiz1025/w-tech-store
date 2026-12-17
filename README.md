@@ -55,10 +55,18 @@ npm run db:seed
 npm run start:dev
 ```
 
-### 3. Run Unit Tests & Coverage
+### 3. Configure & Run Frontend
 ```bash
-cd backend
-npm run test:cov
+cp frontend/.env.example frontend/.env
+cd frontend
+npm install
+npm run dev
+```
+
+### 4. Run Unit Tests & Coverage
+```bash
+cd backend && npm run test:cov
+cd frontend && npm run test:cov
 ```
 
 ---
@@ -78,6 +86,7 @@ npm run test:cov
 | `POST` | `/api/v1/customers` | Create a customer or reuse existing by email |
 | `GET` | `/api/v1/customers/:id` | Get customer details by ID |
 | `GET` | `/api/v1/deliveries/transaction/:transactionId` | Get delivery details and status by transaction ID |
+| `GET` | `/api/v1/transactions/fees` | Get base fee and delivery fee configuration (COP) |
 | `POST` | `/api/v1/transactions` | Create a `PENDING` transaction and delivery |
 | `GET` | `/api/v1/transactions/:id` | Get transaction status and details |
 | `POST` | `/api/v1/transactions/:id/pay` | Process card payment via gateway, assign delivery, update stock |
@@ -86,7 +95,7 @@ npm run test:cov
 
 ## Test Coverage (Jest)
 
-* **Backend:** 22 test suites, 87 unit tests passing (**82.4%** statement coverage).
-* **Frontend:** _Pending implementation (Phase 2)_
+* **Backend:** 22 test suites, 87 unit tests passing (**82.36%** statement coverage).
+* **Frontend:** 10 test suites, 27 unit tests passing (**82.09%** statement coverage).
 
-> Frontend setup, frontend Jest coverage report (>80%), and live AWS URLs will be updated progressively as each module is completed.
+> Live AWS URLs and public Swagger UI URL will be added once deployed in Phase 3.

@@ -76,3 +76,14 @@ export class PayTransactionResponseDto {
   @ApiProperty({ type: ProductResponseDto })
   product!: ProductResponseDto;
 }
+
+export class CheckoutFeesResponseDto {
+  @ApiProperty({ example: 3500 })
+  baseFee!: number;
+
+  @ApiProperty({ example: 10000 })
+  deliveryFee!: number;
+
+  @ApiProperty({ example: 'COP' })
+  currency!: string;
+}

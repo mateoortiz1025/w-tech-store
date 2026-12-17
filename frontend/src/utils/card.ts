@@ -47,16 +47,26 @@ export function isValidLuhn(cardNumber: string): boolean {
   return sum % 10 === 0;
 }
 
+export const MAX_EXPIRY_YEARS_AHEAD = 15;
+
 export function isValidExpiry(expMonth: string, expYear: string): boolean {
   if (!/^(0[1-9]|1[0-2])$/.test(expMonth) || !/^\d{2}$/.test(expYear)) {
     return false;
   }
 
   const now = new Date();
-  const currentYear = now.getFullYear() % 100;
+  const currentFullYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1;
-  const year = Number(expYear);
+  const century = Math.floor(currentFullYear / 100) * 100;
+  const fullYear = century + Number(expYear);
   const month = Number(expMonth);
 
-  return year > currentYear || (year === currentYear && month >= currentMonth);
+  if (fullYear > currentFullYear + MAX_EXPIRY_YEARS_AHEAD) {
+    return false;
+  }
+
+  return (
+    fullYear > currentFullYear ||
+    (fullYear === currentFullYear && month >= currentMonth)
+  );
 }

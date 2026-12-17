@@ -1,12 +1,16 @@
 import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { fetchProducts } from '../services/api';
-import { setProducts, startCheckout } from '../store/checkoutSlice';
-import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { type Product } from '../types/checkout.types';
+import { fetchProducts } from '../../services/api';
+import { setProducts, startCheckout } from '../../store/checkoutSlice';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { type Product } from '../../types/checkout.types';
 import { ProductCard } from './ProductCard';
 
-export function ProductCatalog() {
+interface ProductCatalogProps {
+  readonly refreshKey?: number;
+}
+
+export function ProductCatalog({ refreshKey = 0 }: ProductCatalogProps) {
   const dispatch = useAppDispatch();
   const products = useAppSelector((state) => state.checkout.products);
   const [loading, setLoading] = useState(true);
@@ -31,7 +35,7 @@ export function ProductCatalog() {
 
   useEffect(() => {
     void loadProducts();
-  }, [loadProducts]);
+  }, [loadProducts, refreshKey]);
 
   const handlePayClick = (product: Product, quantity: number) => {
     dispatch(startCheckout({ product, quantity }));
@@ -73,7 +77,7 @@ export function ProductCatalog() {
     <section className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       {products.map((product) => (
         <ProductCard
-          key={product.id}
+          key={`${product.id}-${refreshKey}`}
           product={product}
           onPayClick={handlePayClick}
         />

@@ -51,6 +51,12 @@ export interface Transaction {
   readonly updatedAt: string;
 }
 
+export interface CheckoutFees {
+  readonly baseFee: number;
+  readonly deliveryFee: number;
+  readonly currency: 'COP';
+}
+
 export interface Delivery {
   readonly id: string;
   readonly transactionId: string;

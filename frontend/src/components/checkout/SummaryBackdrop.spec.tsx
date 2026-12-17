@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { type Product } from '../types/checkout.types';
+import { type Product } from '../../types/checkout.types';
 import { SummaryBackdrop } from './SummaryBackdrop';
 
 describe('SummaryBackdrop', () => {
@@ -32,6 +32,8 @@ describe('SummaryBackdrop', () => {
       <SummaryBackdrop
         product={sampleProduct}
         quantity={1}
+        baseFee={3500}
+        deliveryFee={10000}
         customer={customer}
         delivery={delivery}
         cardBrand="VISA"
@@ -55,6 +57,8 @@ describe('SummaryBackdrop', () => {
       <SummaryBackdrop
         product={sampleProduct}
         quantity={1}
+        baseFee={3500}
+        deliveryFee={10000}
         customer={customer}
         delivery={delivery}
         cardBrand="VISA"

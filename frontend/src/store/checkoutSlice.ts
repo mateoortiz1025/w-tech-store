@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import {
   type CardBrand,
+  type CheckoutFees,
   type CheckoutStep,
   type CustomerForm,
   type Delivery,
@@ -17,6 +18,7 @@ import {
 export interface CheckoutState {
   step: CheckoutStep;
   products: Product[];
+  fees: CheckoutFees;
   selectedProduct: Product | null;
   quantity: number;
   customer: CustomerForm;
@@ -40,11 +42,18 @@ const emptyDelivery: DeliveryForm = {
   postalCode: '',
 };
 
+const defaultFees: CheckoutFees = {
+  baseFee: 3500,
+  deliveryFee: 10000,
+  currency: 'COP',
+};
+
 export function createInitialCheckoutState(): CheckoutState {
   const persisted = loadCheckoutState();
   return {
     step: persisted?.step ?? 'PRODUCT',
     products: [],
+    fees: defaultFees,
     selectedProduct: persisted?.selectedProduct ?? null,
     quantity: persisted?.quantity ?? 1,
     customer: persisted?.customer ?? emptyCustomer,
@@ -85,6 +94,9 @@ const checkoutSlice = createSlice({
           persist(state);
         }
       }
+    },
+    setFees(state, action: PayloadAction<CheckoutFees>) {
+      state.fees = action.payload;
     },
     startCheckout(
       state,
@@ -152,6 +164,7 @@ const checkoutSlice = createSlice({
 
 export const {
   setProducts,
+  setFees,
   startCheckout,
   saveCheckoutDetails,
   setStep,

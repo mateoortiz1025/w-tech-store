@@ -15,6 +15,7 @@ import { type Transaction } from '../domain/transaction.entity';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { PayTransactionDto } from './dto/pay-transaction.dto';
 import {
+  CheckoutFeesResponseDto,
   CreateTransactionResponseDto,
   PayTransactionResponseDto,
   TransactionResponseDto,
@@ -50,6 +51,17 @@ export class TransactionsController {
         throw toHttpException(error);
       },
     });
+  }
+
+  @Get('fees')
+  @ApiOperation({ summary: 'Get configured base fee and delivery fee (COP)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Checkout fees retrieved',
+    type: CheckoutFeesResponseDto,
+  })
+  getFees(): { baseFee: number; deliveryFee: number; currency: 'COP' } {
+    return this.createTransactionUseCase.getFees();
   }
 
   @Get(':id')

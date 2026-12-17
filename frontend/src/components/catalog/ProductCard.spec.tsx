@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { type Product } from '../types/checkout.types';
+import { type Product } from '../../types/checkout.types';
 import { ProductCard } from './ProductCard';
 
 describe('ProductCard', () => {

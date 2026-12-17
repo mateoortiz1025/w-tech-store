@@ -1,21 +1,21 @@
 import { X } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { COLOMBIA_DEPARTMENTS } from '../data/colombiaLocations';
+import { COLOMBIA_DEPARTMENTS } from '../../data/colombiaLocations';
 import {
   type CardBrand,
   type CustomerForm,
   type DeliveryForm,
   type Product,
-} from '../types/checkout.types';
-import { detectCardBrand, normalizeCardDigits } from '../utils/card';
-import { formatCop } from '../utils/currency';
+} from '../../types/checkout.types';
+import { detectCardBrand, normalizeCardDigits } from '../../utils/card';
+import { formatCop } from '../../utils/currency';
 import {
   type FieldErrorKey,
   type FieldErrors,
   validateCardNumberField,
   validateEmailField,
   validatePaymentForm,
-} from '../utils/paymentValidation';
+} from '../../utils/paymentValidation';
 import { CreditCardFields } from './CreditCardFields';
 import { DeliveryFields } from './DeliveryFields';
 

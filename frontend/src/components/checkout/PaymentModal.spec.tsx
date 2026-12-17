@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { type Product } from '../types/checkout.types';
+import { type Product } from '../../types/checkout.types';
 import { PaymentModal } from './PaymentModal';
 
 describe('PaymentModal', () => {

@@ -1,9 +1,9 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import * as api from '../services/api';
-import checkoutReducer from '../store/checkoutSlice';
-import { type Product } from '../types/checkout.types';
+import * as api from '../../services/api';
+import checkoutReducer from '../../store/checkoutSlice';
+import { type Product } from '../../types/checkout.types';
 import { ProductCatalog } from './ProductCatalog';
 
 describe('ProductCatalog', () => {

@@ -1,19 +1,18 @@
-import { ArrowLeft, Lock, MapPin } from 'lucide-react';
+import { ArrowLeft, Loader2, Lock, MapPin } from 'lucide-react';
 import {
   type CardBrand,
   type CustomerForm,
   type DeliveryForm,
   type Product,
-} from '../types/checkout.types';
-import { formatCop } from '../utils/currency';
+} from '../../types/checkout.types';
+import { formatCop } from '../../utils/currency';
 import { CardBrandLogo } from './CardBrandLogo';
-
-export const BASE_FEE_COP = 3500;
-export const DELIVERY_FEE_COP = 10000;
 
 interface SummaryBackdropProps {
   readonly product: Product;
   readonly quantity: number;
+  readonly baseFee: number;
+  readonly deliveryFee: number;
   readonly customer: CustomerForm;
   readonly delivery: DeliveryForm;
   readonly cardBrand: CardBrand | null;
@@ -28,6 +27,8 @@ interface SummaryBackdropProps {
 export function SummaryBackdrop({
   product,
   quantity,
+  baseFee,
+  deliveryFee,
   customer,
   delivery,
   cardBrand,
@@ -39,7 +40,7 @@ export function SummaryBackdrop({
   onConfirmPay,
 }: SummaryBackdropProps) {
   const productAmount = product.price * quantity;
-  const totalAmount = productAmount + BASE_FEE_COP + DELIVERY_FEE_COP;
+  const totalAmount = productAmount + baseFee + deliveryFee;
 
   return (
     <div
@@ -91,13 +92,13 @@ export function SummaryBackdrop({
             <div className="flex items-center justify-between text-slate-600">
               <span>Tarifa base</span>
               <span className="font-medium text-slate-900">
-                {formatCop(BASE_FEE_COP)}
+                {formatCop(baseFee)}
               </span>
             </div>
             <div className="flex items-center justify-between text-slate-600">
               <span>Costo de envío</span>
               <span className="font-medium text-slate-900">
-                {formatCop(DELIVERY_FEE_COP)}
+                {formatCop(deliveryFee)}
               </span>
             </div>
             <div className="flex items-center justify-between border-t border-slate-200 pt-2.5 text-base font-bold text-slate-900">
@@ -143,10 +144,19 @@ export function SummaryBackdrop({
           <button
             type="button"
             disabled={isProcessing || !hasCardInMemory}
+            aria-busy={isProcessing}
             onClick={onConfirmPay}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white transition ${
+              isProcessing
+                ? 'cursor-wait bg-emerald-700'
+                : 'bg-emerald-600 hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300'
+            }`}
           >
-            <Lock className="h-4 w-4" />
+            {isProcessing ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Lock className="h-4 w-4" aria-hidden="true" />
+            )}
             {isProcessing
               ? 'Procesando pago...'
               : `Confirmar y pagar ${formatCop(totalAmount)}`}

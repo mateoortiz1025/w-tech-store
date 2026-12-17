@@ -1,7 +1,7 @@
 import { CreditCard, Minus, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { type Product } from '../types/checkout.types';
-import { formatCop } from '../utils/currency';
+import { type Product } from '../../types/checkout.types';
+import { formatCop } from '../../utils/currency';
 
 interface ProductCardProps {
   readonly product: Product;

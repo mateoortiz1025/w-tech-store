@@ -3,6 +3,7 @@ import {
   formatCardNumber,
   isValidExpiry,
   isValidLuhn,
+  MAX_EXPIRY_YEARS_AHEAD,
   normalizeCardDigits,
 } from './card';
 
@@ -26,8 +27,14 @@ describe('card utils', () => {
   });
 
   it('validates card expiry date', () => {
+    const tooFarYear = String(
+      (new Date().getFullYear() + MAX_EXPIRY_YEARS_AHEAD + 1) % 100,
+    ).padStart(2, '0');
+
     expect(isValidExpiry('12', '30')).toBe(true);
     expect(isValidExpiry('13', '30')).toBe(false);
     expect(isValidExpiry('01', '20')).toBe(false);
+    expect(isValidExpiry('12', tooFarYear)).toBe(false);
+    expect(isValidExpiry('12', '99')).toBe(false);
   });
 });

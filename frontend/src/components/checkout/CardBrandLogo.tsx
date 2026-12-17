@@ -1,5 +1,5 @@
 import { CreditCard } from 'lucide-react';
-import { type CardBrand } from '../types/checkout.types';
+import { type CardBrand } from '../../types/checkout.types';
 
 interface CardBrandLogoProps {
   readonly brand: CardBrand;

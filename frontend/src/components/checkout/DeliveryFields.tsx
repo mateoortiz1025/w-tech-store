@@ -1,10 +1,10 @@
 import { ChevronDown } from 'lucide-react';
-import { COLOMBIA_DEPARTMENTS } from '../data/colombiaLocations';
+import { COLOMBIA_DEPARTMENTS } from '../../data/colombiaLocations';
 import {
   type FieldErrorKey,
   type FieldErrors,
   getFieldInputClass,
-} from '../utils/paymentValidation';
+} from '../../utils/paymentValidation';
 
 interface DeliveryFieldsProps {
   readonly fullName: string;

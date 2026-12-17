@@ -1,14 +1,21 @@
-import { ShoppingBag } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   type CardSensitivePayload,
   PaymentModal,
-} from './components/PaymentModal';
-import { ProductCatalog } from './components/ProductCatalog';
-import { SummaryBackdrop } from './components/SummaryBackdrop';
+} from './components/checkout/PaymentModal';
+import { PaymentResultModal } from './components/checkout/PaymentResultModal';
+import { ProductCatalog } from './components/catalog/ProductCatalog';
+import { SummaryBackdrop } from './components/checkout/SummaryBackdrop';
+import {
+  createTransaction,
+  fetchCheckoutFees,
+  payTransaction,
+} from './services/api';
 import {
   resetCheckout,
   saveCheckoutDetails,
+  setFees,
+  setPaymentOutcome,
   setStep,
 } from './store/checkoutSlice';
 import { useAppDispatch, useAppSelector } from './store/hooks';
@@ -17,26 +24,91 @@ export function App() {
   const dispatch = useAppDispatch();
   const {
     step,
+    fees,
     selectedProduct,
     quantity,
     customer,
     delivery,
     cardBrand,
     cardLastFour,
+    transaction,
+    deliveryResult,
   } = useAppSelector((state) => state.checkout);
 
   const [cardPayload, setCardPayload] = useState<CardSensitivePayload | null>(
     null,
   );
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [catalogRefreshKey, setCatalogRefreshKey] = useState(0);
+
+  useEffect(() => {
+    void fetchCheckoutFees()
+      .then((data) => dispatch(setFees(data)))
+      .catch(() => undefined);
+  }, [dispatch]);
+
+  const handleConfirmPay = async () => {
+    if (!selectedProduct || !cardPayload || isProcessing) return;
+
+    setIsProcessing(true);
+    setPaymentError(null);
+
+    try {
+      const created = await createTransaction({
+        productId: selectedProduct.id,
+        quantity,
+        customer,
+        delivery,
+      });
+
+      const paid = await payTransaction(created.transaction.id, {
+        card: {
+          number: cardPayload.number,
+          cvc: cardPayload.cvc,
+          expMonth: cardPayload.expMonth,
+          expYear: cardPayload.expYear,
+          cardHolder: cardPayload.cardHolder,
+        },
+        installments: cardPayload.installments,
+      });
+
+      setCardPayload(null);
+      dispatch(
+        setPaymentOutcome({
+          transaction: paid.transaction,
+          delivery: paid.delivery,
+          updatedProduct: paid.product,
+        }),
+      );
+    } catch (err) {
+      setPaymentError(
+        err instanceof Error
+          ? err.message
+          : 'Ocurrió un error al procesar tu pago.',
+      );
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleBackToStore = () => {
+    setCardPayload(null);
+    setPaymentError(null);
+    dispatch(resetCheckout());
+    setCatalogRefreshKey((prev) => prev + 1);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
-              <ShoppingBag className="h-4 w-4" />
-            </div>
+            <img
+              src="/favicon.svg"
+              alt="W Tech Store"
+              className="h-8 w-8 rounded-lg"
+            />
             <span className="text-lg font-bold tracking-tight text-slate-900">
               W Tech Store
             </span>
@@ -57,7 +129,7 @@ export function App() {
           </p>
         </div>
 
-        <ProductCatalog />
+        <ProductCatalog refreshKey={catalogRefreshKey} />
 
         {step === 'PAYMENT_MODAL' && selectedProduct && (
           <PaymentModal
@@ -67,9 +139,11 @@ export function App() {
             initialDelivery={delivery}
             onClose={() => {
               setCardPayload(null);
+              setPaymentError(null);
               dispatch(resetCheckout());
             }}
             onSubmit={(data) => {
+              setPaymentError(null);
               setCardPayload(data.cardPayload);
               dispatch(
                 saveCheckoutDetails({
@@ -87,15 +161,28 @@ export function App() {
           <SummaryBackdrop
             product={selectedProduct}
             quantity={quantity}
+            baseFee={fees.baseFee}
+            deliveryFee={fees.deliveryFee}
             customer={customer}
             delivery={delivery}
             cardBrand={cardBrand}
             cardLastFour={cardLastFour}
             hasCardInMemory={cardPayload !== null}
-            onEdit={() => dispatch(setStep('PAYMENT_MODAL'))}
-            onConfirmPay={() => {
-              // Connected to backend payment API in Step 4.4
+            isProcessing={isProcessing}
+            errorMessage={paymentError}
+            onEdit={() => {
+              setPaymentError(null);
+              dispatch(setStep('PAYMENT_MODAL'));
             }}
+            onConfirmPay={() => void handleConfirmPay()}
+          />
+        )}
+
+        {step === 'RESULT' && transaction && (
+          <PaymentResultModal
+            transaction={transaction}
+            delivery={deliveryResult}
+            onBackToStore={handleBackToStore}
           />
         )}
       </main>
