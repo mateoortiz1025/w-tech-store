@@ -138,7 +138,7 @@ cd frontend && npm run test:cov
 ## Test Coverage (Jest)
 
 * **Backend:** 22 test suites, 87 unit tests passing (**82.36%** statement coverage).
-* **Frontend:** 10 test suites, 28 unit tests passing (**82.09%** statement coverage).
+* **Frontend:** 10 test suites, 28 unit tests passing (**82.02%** statement coverage).
 
 ---
 
