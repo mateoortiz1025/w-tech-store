@@ -62,4 +62,47 @@ describe('ProductCatalog', () => {
     });
     expect(spy).toHaveBeenCalledTimes(2);
   });
+
+  it('sorts products by price and filters out-of-stock items', async () => {
+    const multiProducts: Product[] = [
+      ...sampleProducts,
+      {
+        id: 'prod-2',
+        name: 'Hub USB-C',
+        description: 'Hub 7 en 1',
+        price: 185000,
+        stock: 0,
+        imageUrl: '/images/products/usb-hub.svg',
+        createdAt: '2026-12-16T00:00:00.000Z',
+      },
+      {
+        id: 'prod-3',
+        name: 'Audífonos Studio',
+        description: 'ANC',
+        price: 1290000,
+        stock: 10,
+        imageUrl: '/images/products/headphones.svg',
+        createdAt: '2026-12-16T00:00:00.000Z',
+      },
+    ];
+    jest.spyOn(api, 'fetchProducts').mockResolvedValue(multiProducts);
+
+    renderWithStore();
+
+    expect(await screen.findByText('Teclado Mecánico')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Ordenar productos/i), {
+      target: { value: 'price-desc' },
+    });
+    const headingsDesc = screen.getAllByRole('heading', { level: 2 });
+    expect(headingsDesc.map((h) => h.textContent)).toEqual([
+      'Audífonos Studio',
+      'Teclado Mecánico',
+      'Hub USB-C',
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: /Solo disponibles/i }));
+    expect(screen.queryByText('Hub USB-C')).not.toBeInTheDocument();
+    expect(screen.getByText('2 productos')).toBeInTheDocument();
+  });
 });
