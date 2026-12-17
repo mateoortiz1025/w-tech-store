@@ -1,11 +1,33 @@
 import { ShoppingBag } from 'lucide-react';
+import { useState } from 'react';
+import {
+  type CardSensitivePayload,
+  PaymentModal,
+} from './components/PaymentModal';
 import { ProductCatalog } from './components/ProductCatalog';
-import { resetCheckout } from './store/checkoutSlice';
+import { SummaryBackdrop } from './components/SummaryBackdrop';
+import {
+  resetCheckout,
+  saveCheckoutDetails,
+  setStep,
+} from './store/checkoutSlice';
 import { useAppDispatch, useAppSelector } from './store/hooks';
 
 export function App() {
   const dispatch = useAppDispatch();
-  const step = useAppSelector((state) => state.checkout.step);
+  const {
+    step,
+    selectedProduct,
+    quantity,
+    customer,
+    delivery,
+    cardBrand,
+    cardLastFour,
+  } = useAppSelector((state) => state.checkout);
+
+  const [cardPayload, setCardPayload] = useState<CardSensitivePayload | null>(
+    null,
+  );
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -37,20 +59,44 @@ export function App() {
 
         <ProductCatalog />
 
-        {step !== 'PRODUCT' && (
-          <div className="mt-6 flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
-            <span>
-              Paso seleccionado en Redux: <strong>{step}</strong> (el modal de
-              pago se construirá en el Paso 4.3).
-            </span>
-            <button
-              type="button"
-              onClick={() => dispatch(resetCheckout())}
-              className="ml-3 shrink-0 font-semibold text-sky-700 underline"
-            >
-              Volver
-            </button>
-          </div>
+        {step === 'PAYMENT_MODAL' && selectedProduct && (
+          <PaymentModal
+            product={selectedProduct}
+            quantity={quantity}
+            initialCustomer={customer}
+            initialDelivery={delivery}
+            onClose={() => {
+              setCardPayload(null);
+              dispatch(resetCheckout());
+            }}
+            onSubmit={(data) => {
+              setCardPayload(data.cardPayload);
+              dispatch(
+                saveCheckoutDetails({
+                  customer: data.customer,
+                  delivery: data.delivery,
+                  cardBrand: data.cardBrand,
+                  cardLastFour: data.cardLastFour,
+                }),
+              );
+            }}
+          />
+        )}
+
+        {step === 'SUMMARY_BACKDROP' && selectedProduct && (
+          <SummaryBackdrop
+            product={selectedProduct}
+            quantity={quantity}
+            customer={customer}
+            delivery={delivery}
+            cardBrand={cardBrand}
+            cardLastFour={cardLastFour}
+            hasCardInMemory={cardPayload !== null}
+            onEdit={() => dispatch(setStep('PAYMENT_MODAL'))}
+            onConfirmPay={() => {
+              // Connected to backend payment API in Step 4.4
+            }}
+          />
         )}
       </main>
     </div>
