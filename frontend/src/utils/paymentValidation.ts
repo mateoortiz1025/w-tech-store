@@ -69,8 +69,9 @@ export function validatePaymentForm(values: PaymentFormValues): FieldErrors {
   if (!EMAIL_REGEX.test(values.email.trim())) {
     errors.email = 'Correo electrónico inválido.';
   }
-  if (values.phone.trim().length < 7) {
-    errors.phone = 'Teléfono inválido.';
+  const phoneDigits = values.phone.replaceAll(/\D/g, '');
+  if (phoneDigits.length !== 10) {
+    errors.phone = 'Ingresa un teléfono válido de 10 dígitos.';
   }
   if (values.address.trim().length < 5) {
     errors.address = 'Ingresa una dirección válida.';

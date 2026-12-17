@@ -167,7 +167,7 @@ export function PaymentModal({
     <dialog
       ref={dialogRef}
       aria-labelledby="payment-modal-title"
-      className="m-auto w-[calc(100%-1.5rem)] max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl open:flex open:max-h-[90vh] open:flex-col"
+      className="m-auto w-[calc(100%-1rem)] max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl open:flex open:max-h-[85dvh] open:flex-col sm:w-[calc(100%-2rem)] sm:open:max-h-[90dvh]"
     >
       <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4">
         <div>
@@ -196,7 +196,7 @@ export function PaymentModal({
         noValidate
         className="flex flex-1 flex-col overflow-hidden"
       >
-        <div className="flex-1 space-y-5 overflow-y-auto p-5">
+        <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-5">
           <CreditCardFields
             cardNumber={cardNumber}
             cardHolder={cardHolder}

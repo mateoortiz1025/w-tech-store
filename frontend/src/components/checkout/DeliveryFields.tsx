@@ -109,12 +109,14 @@ export function DeliveryFields({
           <input
             id="cust-phone"
             type="tel"
+            inputMode="numeric"
             autoComplete="tel"
-            placeholder="300 123 4567"
+            maxLength={10}
+            placeholder="3001234567"
             value={phone}
             onChange={(e) => {
               onClearError('phone');
-              onPhoneChange(e.target.value);
+              onPhoneChange(e.target.value.replaceAll(/\D/g, '').slice(0, 10));
             }}
             className={getFieldInputClass(Boolean(errors.phone))}
           />
@@ -136,7 +138,7 @@ export function DeliveryFields({
               id="deliv-dept"
               value={department}
               onChange={(e) => onDepartmentChange(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm focus:border-slate-900 focus:outline-none"
+              className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-base sm:text-sm focus:border-slate-900 focus:outline-none"
             >
               {COLOMBIA_DEPARTMENTS.map((dept) => (
                 <option key={dept.name} value={dept.name}>
@@ -156,7 +158,7 @@ export function DeliveryFields({
               id="deliv-city"
               value={city}
               onChange={(e) => onCityChange(e.target.value)}
-              className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm focus:border-slate-900 focus:outline-none"
+              className="w-full appearance-none rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-base sm:text-sm focus:border-slate-900 focus:outline-none"
             >
               {selectedDepartment.cities.map((c) => (
                 <option key={c} value={c}>

@@ -109,7 +109,7 @@ export function ProductCatalog({ refreshKey = 0 }: ProductCatalogProps) {
             type="button"
             aria-pressed={onlyInStock}
             onClick={() => setOnlyInStock((prev) => !prev)}
-            className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+            className={`whitespace-nowrap rounded-full border px-3.5 py-2 text-sm font-medium transition sm:px-3 sm:py-1.5 sm:text-xs ${
               onlyInStock
                 ? 'border-slate-900 bg-slate-900 text-white'
                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
