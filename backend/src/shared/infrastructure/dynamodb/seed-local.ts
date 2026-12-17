@@ -12,8 +12,11 @@ try {
   // .env is optional if variables are provided by the environment
 }
 
+const isAwsTarget = process.env.SEED_TARGET === 'aws';
 const region = process.env.AWS_REGION ?? 'us-east-1';
-const endpoint = process.env.DYNAMODB_ENDPOINT ?? 'http://localhost:8000';
+const endpoint = isAwsTarget
+  ? undefined
+  : (process.env.DYNAMODB_ENDPOINT ?? 'http://localhost:8000');
 
 const productsTable =
   process.env.DYNAMODB_PRODUCTS_TABLE ?? 'w-tech-store-products';
@@ -117,22 +120,26 @@ const SEED_PRODUCTS = [
 ];
 
 async function seed(): Promise<void> {
-  const client = new DynamoDBClient({
-    region,
-    endpoint,
-    credentials: { accessKeyId: 'local', secretAccessKey: 'local' },
-  });
+  const client = isAwsTarget
+    ? new DynamoDBClient({ region })
+    : new DynamoDBClient({
+        region,
+        endpoint,
+        credentials: { accessKeyId: 'local', secretAccessKey: 'local' },
+      });
   const docClient = DynamoDBDocumentClient.from(client);
 
-  const existing = await client.send(new ListTablesCommand({}));
-  const existingSet = new Set(existing.TableNames ?? []);
+  if (!isAwsTarget) {
+    const existing = await client.send(new ListTablesCommand({}));
+    const existingSet = new Set(existing.TableNames ?? []);
 
-  for (const table of TABLES) {
-    if (!existingSet.has(table.TableName!)) {
-      await client.send(new CreateTableCommand(table));
-      console.log(`Created table: ${table.TableName}`);
-    } else {
-      console.log(`Table already exists: ${table.TableName}`);
+    for (const table of TABLES) {
+      if (!existingSet.has(table.TableName!)) {
+        await client.send(new CreateTableCommand(table));
+        console.log(`Created table: ${table.TableName}`);
+      } else {
+        console.log(`Table already exists: ${table.TableName}`);
+      }
     }
   }
 
