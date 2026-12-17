@@ -39,7 +39,7 @@ SEED_TARGET=aws AWS_REGION=us-east-1 DYNAMODB_PRODUCTS_TABLE=w-tech-store-prod-p
 3. **Build and publish frontend to S3 + invalidate CloudFront cache:**
 ```bash
 cd frontend
-VITE_API_BASE_URL=https://cr5xi6t51m.execute-api.us-east-1.amazonaws.com npm run build
+VITE_API_BASE_URL=https://cr5xi6t51m.execute-api.us-east-1.amazonaws.com/api/v1 npm run build
 aws s3 sync dist s3://<FRONTEND_BUCKET_NAME> --delete --region us-east-1
 aws cloudfront create-invalidation --distribution-id <CLOUDFRONT_DISTRIBUTION_ID> --paths "/*"
 ```
